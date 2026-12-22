@@ -325,7 +325,6 @@ private func phtvEnglishBehavior(
         refreshClipboardHotkeyRegistration(reason: "sessionBecomeActive", settledRetries: true)
         requestEventTapRecovery(reason: "sessionBecomeActive", force: true)
         refreshMacrosIfSystemTextReplacementsChanged(resetSession: true)
-        SparkleManager.shared().resumeUpdateChecksAfterSessionBecameActive()
 
         if AppState.shared.enableClipboardHistory {
             ClipboardMonitor.shared.startMonitoring()
@@ -599,6 +598,5 @@ private func phtvEnglishBehavior(
             }
         ]
 
-        registerSparkleObservers()
     }
 }

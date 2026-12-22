@@ -653,8 +653,6 @@ final class StatusBarMenuManager: NSObject, NSMenuDelegate {
         menu.addItem(actionItem(L("Hướng dẫn sử dụng"), image: "book", sel: #selector(openHelp)))
         menu.addItem(closureAction(L("Báo lỗi..."), image: "ladybug") { self.openSettingsTab(.bugReport) })
         menu.addItem(actionItem(L("Ủng hộ PHTV..."), image: "heart", sel: #selector(openDonate)))
-        menu.addItem(.separator())
-        menu.addItem(actionItem(L("Kiểm tra cập nhật..."), image: "arrow.down.circle", sel: #selector(checkUpdates)))
         return menu
     }
 
@@ -767,10 +765,6 @@ final class StatusBarMenuManager: NSObject, NSMenuDelegate {
     @objc private func openHelp() {
         guard let url = URL(string: "https://phamhungtien.com/PHTV/") else { return }
         NSWorkspace.shared.open(url)
-    }
-
-    @objc private func checkUpdates() {
-        NotificationCenter.default.post(name: NotificationName.sparkleManualCheck, object: nil)
     }
 
     @objc private func quitApp() {

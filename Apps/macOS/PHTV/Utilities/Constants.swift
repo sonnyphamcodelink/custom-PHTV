@@ -20,10 +20,6 @@ enum PHTVBuildInfo {
         #endif
     }
 
-    static var updatesEnabled: Bool {
-        !isDebugBuild
-    }
-
     static var shortVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
     }
@@ -519,8 +515,8 @@ enum Defaults {
 
     // MARK: - Updates
     static let updateCheckInterval = 86400  // 1 day in seconds
-    static let automaticUpdateChecks = true
-    static let autoInstallUpdates = true
+    static let automaticUpdateChecks = false  // Offline build: updates removed
+    static let autoInstallUpdates = false  // Offline build: updates removed
 
     // MARK: - Bug Report
     static let includeSystemInfo = true

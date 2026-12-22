@@ -24,12 +24,6 @@ struct PHTVCommands: Commands {
                 .help(L("Dừng bộ gõ và gỡ biểu tượng khỏi thanh menu. Dùng ⌘W để chỉ đóng Cài đặt."))
         }
 
-        CommandGroup(after: .appSettings) {
-            Button(L("Kiểm tra cập nhật...")) {
-                NotificationCenter.default.post(name: NotificationName.sparkleManualCheck, object: nil)
-            }
-        }
-
         CommandGroup(after: .sidebar) {
             Menu(L("Các mục cài đặt")) {
                 ForEach(SettingsTabSection.allCases) { section in

@@ -2441,12 +2441,12 @@
     "Emojis" : {
       "shouldTranslate" : false
     },
-    "Emojis, GIFs và Stickers\nbạn dùng nhiều nhất sẽ hiển thị ở đây" : {
+    "Emoji bạn dùng nhiều nhất\nsẽ hiển thị ở đây" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The emojis, GIFs and stickers\nyou use most will appear here"
+            "value" : "The emojis you use most\nwill appear here"
           }
         }
       }
@@ -4434,12 +4434,12 @@
         }
       }
     },
-    "Mở bảng tùy chọn Emoji, GIF, Sticker của PHTV" : {
+    "Mở bảng tùy chọn Emoji của PHTV" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens the PHTV Emoji, GIF and Sticker picker"
+            "value" : "Opens the PHTV Emoji picker"
           }
         }
       }

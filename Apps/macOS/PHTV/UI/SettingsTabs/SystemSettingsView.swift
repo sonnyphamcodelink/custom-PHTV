@@ -45,7 +45,6 @@ struct SystemSettingsView: View {
                 menuBarSection
                 dockSection
                 startupSection
-                updateSection
                 toolsSection
                 dataManagementSection
 
@@ -267,47 +266,6 @@ struct SystemSettingsView: View {
                     title: L("Hiện icon trên Dock"),
                     subtitle: L("Hiển thị PHTV trên Dock khi mở Cài đặt"),
                     isOn: bindable.showIconOnDock
-                )
-            }
-        }
-    }
-
-    private var updateSection: some View {
-        SettingsCard(
-            title: L("Cập nhật"),
-            subtitle: L("Thiết lập kiểm tra cập nhật"),
-            icon: "arrow.down.circle.fill"
-        ) {
-            VStack(spacing: 0) {
-                SettingsPickerRow(
-                    title: L("Tần suất kiểm tra cập nhật"),
-                    subtitle: L("Tự động kiểm tra bản cập nhật mới"),
-                    selection: bindable.updateCheckFrequency,
-                    selectedTitle: appState.updateCheckFrequency.displayName
-                ) {
-                    ForEach(UpdateCheckFrequency.allCases) { freq in
-                        Text(freq.displayName).tag(freq)
-                    }
-                }
-
-                SettingsDivider()
-
-                SettingsToggleRow(
-                    icon: "arrow.down.to.line.circle.fill",
-                    iconColor: .accentColor,
-                    title: L("Tự động tải và cài đặt"),
-                    subtitle: L("Tự động áp dụng các bản cập nhật mới nhất"),
-                    isOn: bindable.autoInstallUpdates
-                )
-
-                SettingsDivider()
-
-                SettingsButtonRow(
-                    icon: "arrow.clockwise.circle.fill",
-                    iconColor: .accentColor,
-                    title: L("Kiểm tra ngay"),
-                    subtitle: L("Tìm phiên bản mới ngay bây giờ"),
-                    action: checkForUpdates
                 )
             }
         }
@@ -537,18 +495,6 @@ struct SystemSettingsView: View {
         }
     }
 
-    private func checkForUpdates() {
-        PHTVLogger.shared.ui("[SystemSettings] User clicked 'Kiểm tra cập nhật' button")
-
-        // Trigger Sparkle update check
-        // Sparkle will handle the UI via UpdateBannerView or notification when no update
-        NotificationCenter.default.post(
-            name: NotificationName.sparkleManualCheck,
-            object: nil
-        )
-
-        PHTVLogger.shared.ui("[SystemSettings] Posted SparkleManualCheck notification")
-    }
 }
 
 // MARK: - Settings Row Components

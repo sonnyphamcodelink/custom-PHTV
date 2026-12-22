@@ -113,7 +113,6 @@ func phtvIsRunningUnderXCTest() -> Bool {
         NSApp.setActivationPolicy(showDockIcon ? .regular : .accessory)
 
         setupSwiftUIBridge()
-        bootstrapSparkleUpdates()
 
         initEnglishWordDictionary()
         loadRuntimeSettingsFromUserDefaults()

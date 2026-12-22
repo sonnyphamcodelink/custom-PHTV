@@ -55,19 +55,5 @@
 	<false/>
 	<key>NSSupportsSuddenTermination</key>
 	<false/>
-	<key>SUAllowsAutomaticUpdates</key>
-	<true/>
-	<key>SUAutomaticallyUpdate</key>
-	<true/>
-	<key>SUEnableAutomaticChecks</key>
-	<true/>
-	<key>SUEnableSystemProfiling</key>
-	<false/>
-	<key>SUFeedURL</key>
-	<string>https://phamhungtien.github.io/PHTV/appcast.xml</string>
-	<key>SUPublicEDKey</key>
-	<string>rwQcGVAOp0UQ/YiifLx9g1KYtZQaI5z3Q3j1VMnw8pQ=</string>
-	<key>SUScheduledCheckInterval</key>
-	<integer>86400</integer>
 </dict>
 </plist>

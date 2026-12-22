@@ -56,6 +56,7 @@ final class PHTVUpdateMaintenanceService: NSObject {
     /// UserDefaults read decides whether the background pass runs at all.
     class func runAfterUpdateIfNeeded() {
         let defaults = UserDefaults.standard
+        purgeRemovedOnlineFeatureData(defaults: defaults)
         let currentBuild = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
         let lastRunBuild = defaults.string(forKey: lastMaintenanceBuildKey)
 
@@ -77,6 +78,22 @@ final class PHTVUpdateMaintenanceService: NSObject {
     }
 
     // MARK: - Cleanup steps
+
+    /// Offline build: the Klipy GIF/Sticker integration and Sparkle updater
+    /// were removed. Delete the persistent Klipy tracking identifier, the
+    /// recent-media lists and any downloaded media left by earlier versions.
+    /// Runs on every launch; each step is a cheap no-op once clean.
+    private static func purgeRemovedOnlineFeatureData(defaults: UserDefaults) {
+        for key in [UserDefaultsKey.klipyCustomerID, "RecentGIFs", "RecentStickers"]
+        where defaults.object(forKey: key) != nil {
+            defaults.removeObject(forKey: key)
+        }
+        let mediaDirectory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("PHTPMedia", isDirectory: true)
+        if FileManager.default.fileExists(atPath: mediaDirectory.path) {
+            try? FileManager.default.removeItem(at: mediaDirectory)
+        }
+    }
 
     private static func cleanupMigratedLegacyDefaults() {
         let defaults = UserDefaults.standard

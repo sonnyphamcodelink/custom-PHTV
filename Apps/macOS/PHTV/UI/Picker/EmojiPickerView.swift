@@ -16,7 +16,7 @@ struct EmojiPickerView: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     private static let lastTabKey = "PHTVPickerLastTab"
-    private static let validCategories: Set<Int> = [-2, -3, -4, -5]
+    private static let validCategories: Set<Int> = [-2, -3]
 
     init(onEmojiSelected: @escaping (String) -> Void, onClose: (() -> Void)? = nil) {
         self.onEmojiSelected = onEmojiSelected
@@ -40,25 +40,16 @@ struct EmojiPickerView: View {
 
             // Content area - show different tabs based on selectedCategory
             if selectedCategory == -2 {
-                // All Content tab with search (Emojis, GIFs, Stickers)
+                // All Content tab with search (Emojis)
                 UnifiedContentView(onEmojiSelected: onEmojiSelected, onClose: onClose)
                     .frame(maxHeight: .infinity)
             } else if selectedCategory == -3 {
                 // Emoji tab - show all emoji categories
                 EmojiCategoriesView(onEmojiSelected: onEmojiSelected)
                     .frame(maxHeight: .infinity)
-            } else if selectedCategory == -4 {
-                // GIF tab
-                GIFOnlyView(onClose: onClose)
-                    .frame(maxHeight: .infinity)
-            } else if selectedCategory == -5 {
-                // Sticker tab
-                StickerOnlyView(onClose: onClose)
-                    .frame(maxHeight: .infinity)
             }
         }
         .frame(width: 380, height: 480)
-        .environment(KlipyAPIClient.shared)
         .background {
             pickerBackground
         }
@@ -77,8 +68,6 @@ struct EmojiPickerView: View {
             )) {
                 Text(L("Tất cả")).tag(-2)
                 Text("Emoji").tag(-3)
-                Text("GIF").tag(-4)
-                Text("Sticker").tag(-5)
             }
             .pickerStyle(.segmented)
             .labelsHidden()

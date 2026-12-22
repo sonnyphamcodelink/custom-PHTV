@@ -673,7 +673,7 @@ struct EmojiHotkeyConfigView: View {
                 icon: "smiley.fill",
                 iconColor: .accentColor,
                 title: L("Bật phím tắt PHTV Picker"),
-                subtitle: L("Mở bảng tùy chọn Emoji, GIF, Sticker của PHTV"),
+                subtitle: L("Mở bảng tùy chọn Emoji của PHTV"),
                 isOn: bindable.enableEmojiHotkey
             )
 

@@ -7,7 +7,6 @@
 //
 
 import SwiftUI
-import Carbon
 
 // MARK: - Unified Content View
 
@@ -15,7 +14,6 @@ struct UnifiedContentView: View {
     var onEmojiSelected: (String) -> Void
     var onClose: (() -> Void)?
 
-    @Environment(KlipyAPIClient.self) private var klipyClient
     private let database = EmojiDatabase.shared
 
     @State private var searchText = ""
@@ -23,12 +21,6 @@ struct UnifiedContentView: View {
     @FocusState private var isSearchFocused: Bool
 
     private let iconColumns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 7)
-    private let mediaColumns = [
-        GridItem(.fixed(70), spacing: 12),
-        GridItem(.fixed(70), spacing: 12),
-        GridItem(.fixed(70), spacing: 12),
-        GridItem(.fixed(70), spacing: 12)
-    ]
 
     var body: some View {
         VStack(spacing: 0) {
@@ -37,7 +29,7 @@ struct UnifiedContentView: View {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 13))
                     .foregroundColor(.secondary.opacity(0.7))
-                TextField(L("Tìm icons, GIFs, stickers..."), text: $searchText)
+                TextField(L("Tìm emoji..."), text: $searchText)
                     .textFieldStyle(.plain)
                     .font(.system(size: 13))
                     .focused($isSearchFocused)
@@ -140,130 +132,10 @@ struct UnifiedContentView: View {
                     .cornerRadius(10)
                 }
 
-                // GIFs Section
-                if !searchText.isEmpty {
-                    // Search results for GIFs
-                    if !klipyClient.searchResults.isEmpty {
-                        VStack(alignment: .leading, spacing: 10) {
-                            HStack {
-                                Image(systemName: "photo.on.rectangle.angled")
-                                    .font(.system(size: 12))
-                                    .foregroundColor(.secondary)
-                                Text("GIFs")
-                                    .font(.system(size: 12, weight: .semibold))
-                                    .foregroundColor(.secondary)
-                                    .textCase(.uppercase)
-                            }
-                            .padding(.horizontal, 4)
-
-                            LazyVGrid(columns: mediaColumns, spacing: 12) {
-                                ForEach(klipyClient.searchResults.prefix(8), id: \.id) { gif in
-                                    GIFThumbnailView(gif: gif) {
-                                        copyGIFURL(gif)
-                                    }
-                                    .frame(width: 70, height: 70)
-                                    .clipShape(PHTVRoundedRect(cornerRadius: 8))
-                                }
-                            }
-                        }
-                        .padding(12)
-                        .background(Color(NSColor.controlBackgroundColor).opacity(0.3))
-                        .cornerRadius(10)
-                    }
-                } else if !klipyClient.getRecentGIFIDs().isEmpty {
-                    // Recent GIFs
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            Image(systemName: "photo.on.rectangle.angled")
-                                .font(.system(size: 12))
-                                .foregroundColor(.secondary)
-                            Text("GIFs")
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundColor(.secondary)
-                                .textCase(.uppercase)
-                        }
-                        .padding(.horizontal, 4)
-
-                        LazyVGrid(columns: mediaColumns, spacing: 12) {
-                            ForEach(klipyClient.getRecentGIFs().prefix(8), id: \.id) { gif in
-                                GIFThumbnailView(gif: gif) {
-                                    copyGIFURL(gif)
-                                }
-                                .frame(width: 70, height: 70)
-                                .clipShape(PHTVRoundedRect(cornerRadius: 8))
-                            }
-                        }
-                    }
-                    .padding(12)
-                    .background(Color(NSColor.controlBackgroundColor).opacity(0.3))
-                    .cornerRadius(10)
-                }
-
-                // Stickers Section
-                if !searchText.isEmpty {
-                    // Search results for Stickers
-                    if !klipyClient.stickerSearchResults.isEmpty {
-                        VStack(alignment: .leading, spacing: 10) {
-                            HStack {
-                                Image(systemName: "sparkle")
-                                    .font(.system(size: 12))
-                                    .foregroundColor(.secondary)
-                                Text("Stickers")
-                                    .font(.system(size: 12, weight: .semibold))
-                                    .foregroundColor(.secondary)
-                                    .textCase(.uppercase)
-                            }
-                            .padding(.horizontal, 4)
-
-                            LazyVGrid(columns: mediaColumns, spacing: 12) {
-                                ForEach(klipyClient.stickerSearchResults.prefix(8), id: \.id) { sticker in
-                                    GIFThumbnailView(gif: sticker, onTap: {
-                                        copyStickerURL(sticker)
-                                    }, contentType: "Sticker")
-                                    .frame(width: 70, height: 70)
-                                    .clipShape(PHTVRoundedRect(cornerRadius: 8))
-                                }
-                            }
-                        }
-                        .padding(12)
-                        .background(Color(NSColor.controlBackgroundColor).opacity(0.3))
-                        .cornerRadius(10)
-                    }
-                } else if !klipyClient.getRecentStickerIDs().isEmpty {
-                    // Recent Stickers
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            Image(systemName: "sparkle")
-                                .font(.system(size: 12))
-                                .foregroundColor(.secondary)
-                            Text("Stickers")
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundColor(.secondary)
-                                .textCase(.uppercase)
-                        }
-                        .padding(.horizontal, 4)
-
-                        LazyVGrid(columns: mediaColumns, spacing: 12) {
-                            ForEach(klipyClient.getRecentStickers().prefix(8), id: \.id) { sticker in
-                                GIFThumbnailView(gif: sticker, onTap: {
-                                    copyStickerURL(sticker)
-                                }, contentType: "Sticker")
-                                .frame(width: 70, height: 70)
-                                .clipShape(PHTVRoundedRect(cornerRadius: 8))
-                            }
-                        }
-                    }
-                    .padding(12)
-                    .background(Color(NSColor.controlBackgroundColor).opacity(0.3))
-                    .cornerRadius(10)
-                }
-
                 // Empty state
                 if !searchText.isEmpty {
                     // Search empty state
-                    let hasAnyResults = !emojiSearchResults.isEmpty ||
-                                       !klipyClient.searchResults.isEmpty ||
-                                       !klipyClient.stickerSearchResults.isEmpty
+                    let hasAnyResults = !emojiSearchResults.isEmpty
                     if !hasAnyResults {
                         VStack(spacing: 12) {
                             Image(systemName: "magnifyingglass")
@@ -279,9 +151,7 @@ struct UnifiedContentView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.top, 60)
                     }
-                } else if database.getFrequentlyUsedEmojis(limit: 1).isEmpty &&
-                   klipyClient.getRecentGIFIDs().isEmpty &&
-                   klipyClient.getRecentStickerIDs().isEmpty {
+                } else if database.getFrequentlyUsedEmojis(limit: 1).isEmpty {
                     // Recent items empty state
                     VStack(spacing: 12) {
                         Image(systemName: "flame")
@@ -290,7 +160,7 @@ struct UnifiedContentView: View {
                         Text(L("Chưa có nội dung thường dùng"))
                             .font(.system(size: 15, weight: .medium))
                             .foregroundColor(.secondary)
-                        Text(L("Emojis, GIFs và Stickers\nbạn dùng nhiều nhất sẽ hiển thị ở đây"))
+                        Text(L("Emoji bạn dùng nhiều nhất\nsẽ hiển thị ở đây"))
                             .font(.system(size: 12))
                             .foregroundColor(.secondary.opacity(0.7))
                             .multilineTextAlignment(.center)
@@ -309,19 +179,10 @@ struct UnifiedContentView: View {
             try? await Task.sleep(for: .milliseconds(50))
             guard !Task.isCancelled else { return }
             isSearchFocused = true
-            // Fetch content if empty
-            if klipyClient.trendingGIFs.isEmpty {
-                await klipyClient.fetchTrending()
-            }
-            if klipyClient.trendingStickers.isEmpty {
-                await klipyClient.fetchTrendingStickers()
-            }
         }
         .task(id: searchText) {
             if searchText.isEmpty {
                 emojiSearchResults = []
-                klipyClient.searchResults = []
-                klipyClient.stickerSearchResults = []
                 return
             }
 
@@ -335,142 +196,7 @@ struct UnifiedContentView: View {
     private func performSearch(query: String) async {
         // Search Emojis (cached to avoid repeated computation)
         emojiSearchResults = database.search(query)
-        // Search GIFs
-        await klipyClient.search(query: query)
-        // Search Stickers
-        await klipyClient.searchStickers(query: query)
     }
 
-    // Helper functions to copy media
-    private func copyGIFURL(_ gif: KlipyGIF) {
-        klipyClient.recordGIFUsage(gif)
-        guard let url = URL(string: gif.fullURL) else {
-            NSLog("[PHTPPicker] Klipy returned an invalid GIF URL")
-            return
-        }
 
-        Task { @MainActor in
-            guard let data = await downloadRemoteData(
-                from: url,
-                logPrefix: "[PHTPPicker]",
-                itemDescription: "GIF"
-            ) else {
-                return
-            }
-
-            if let tempURL = saveTempGIF(data: data, filename: gif.slug) {
-                let pasteboard = NSPasteboard.general
-                pasteboard.clearContents()
-                pasteboard.writeObjects([tempURL as NSPasteboardWriting])
-                _ = pasteboard.setData(data, forType: .fileURL)
-
-                // Close panel first
-                onClose?()
-
-                // Small delay to allow panel to close and frontmost app to regain focus
-                try? await Task.sleep(for: .milliseconds(150))
-                guard !Task.isCancelled else { return }
-                NSLog("[PHTPPicker] Pasting GIF...")
-                simulatePaste()
-
-                // Clean up file after paste
-                deleteFileAfterDelay(tempURL)
-            } else {
-                NSLog("[PHTPPicker] Failed to save GIF to temp location")
-            }
-        }
-    }
-
-    private func copyStickerURL(_ sticker: KlipyGIF) {
-        klipyClient.recordStickerUsage(sticker)
-        guard let url = URL(string: sticker.fullURL) else {
-            NSLog("[PHTPPicker] Klipy returned an invalid Sticker URL")
-            return
-        }
-
-        Task { @MainActor in
-            guard let data = await downloadRemoteData(
-                from: url,
-                logPrefix: "[PHTPPicker]",
-                itemDescription: "Sticker"
-            ) else {
-                return
-            }
-
-            if let tempURL = saveTempSticker(data: data, filename: sticker.slug) {
-                NSLog("[PHTPPicker] Sticker downloaded")
-
-                let pasteboard = NSPasteboard.general
-                pasteboard.clearContents()
-                pasteboard.writeObjects([tempURL as NSPasteboardWriting])
-
-                // Close panel first
-                onClose?()
-
-                // Small delay to allow panel to close and frontmost app to regain focus
-                try? await Task.sleep(for: .milliseconds(150))
-                guard !Task.isCancelled else { return }
-                NSLog("[PHTPPicker] Pasting Sticker...")
-                simulatePaste()
-
-                // Clean up file after paste
-                deleteFileAfterDelay(tempURL)
-            } else {
-                NSLog("[PHTPPicker] Failed to save Sticker to temp location")
-            }
-        }
-    }
-
-    private func saveTempGIF(data: Data, filename: String) -> URL? {
-        let phtpDir = getPHTPMediaDirectory()
-        let gifURL = phtpDir.appendingPathComponent("\(filename).gif")
-        do {
-            try data.write(to: gifURL)
-            return gifURL
-        } catch {
-            NSLog("[PHTPPicker] Error saving GIF: %@", error.localizedDescription)
-            return nil
-        }
-    }
-
-    private func saveTempSticker(data: Data, filename: String) -> URL? {
-        let phtpDir = getPHTPMediaDirectory()
-        let stickerURL = phtpDir.appendingPathComponent("\(filename).png")
-        do {
-            try data.write(to: stickerURL)
-            return stickerURL
-        } catch {
-            NSLog("[PHTPPicker] Error saving Sticker: %@", error.localizedDescription)
-            return nil
-        }
-    }
-
-    private func simulatePaste() {
-        let source = CGEventSource(stateID: .hidSystemState)
-
-        // Press Command
-        if let cmdDown = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(kVK_Command), keyDown: true) {
-            cmdDown.flags = .maskCommand
-            cmdDown.post(tap: .cghidEventTap)
-        }
-
-        // Press V (0x09 = kVK_ANSI_V)
-        if let vDown = CGEvent(keyboardEventSource: source, virtualKey: 0x09, keyDown: true) {
-            vDown.flags = .maskCommand
-            vDown.post(tap: .cghidEventTap)
-        }
-
-        // Release V
-        if let vUp = CGEvent(keyboardEventSource: source, virtualKey: 0x09, keyDown: false) {
-            vUp.flags = .maskCommand
-            vUp.post(tap: .cghidEventTap)
-        }
-
-        // Release Command
-        if let cmdUp = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(kVK_Command), keyDown: false) {
-            cmdUp.post(tap: .cghidEventTap)
-        }
-
-        NSLog("[PHTPPicker] Paste command sent")
-    }
 }

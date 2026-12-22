@@ -174,12 +174,6 @@ struct SettingsItem: Identifiable {
             title: "Hiển thị icon trên Dock", iconName: "app.fill", tab: .system,
             keywords: ["dock icon", "show icon", "hiển thị", "dock", "giao diện", "app icon"]),
         SettingsItem(
-            title: "Tần suất kiểm tra cập nhật", iconName: "clock.fill", tab: .system,
-            keywords: ["update frequency", "cập nhật", "tự động", "kiểm tra", "tần suất"]),
-        SettingsItem(
-            title: "Kiểm tra cập nhật", iconName: "arrow.clockwise.circle.fill", tab: .system,
-            keywords: ["update", "cập nhật", "new version", "phiên bản mới", "kiểm tra"]),
-        SettingsItem(
             title: "Chuyển đổi bảng mã", iconName: "doc.on.clipboard.fill", tab: .system,
             keywords: ["convert", "chuyển đổi", "bảng mã", "unicode", "tcvn3", "vni", "clipboard"]),
         SettingsItem(
@@ -246,7 +240,6 @@ struct SettingsItem: Identifiable {
         SettingsItem(title: "Danh mục", iconName: SettingsTab.macro.iconName, tab: .macro, keywords: []),
         SettingsItem(title: "Danh sách gõ tắt", iconName: SettingsTab.macro.iconName, tab: .macro, keywords: []),
         SettingsItem(title: "Loại trừ gõ tắt khỏi ứng dụng", iconName: SettingsTab.macro.iconName, tab: .macro, keywords: []),
-        SettingsItem(title: "Quyền riêng tư GIF & Sticker", iconName: SettingsTab.phtvPicker.iconName, tab: .phtvPicker, keywords: []),
         SettingsItem(title: "Lịch sử Clipboard", iconName: SettingsTab.clipboardHistory.iconName, tab: .clipboardHistory, keywords: []),
         SettingsItem(title: "Khởi động", iconName: SettingsTab.system.iconName, tab: .system, keywords: []),
         SettingsItem(title: "Mở cùng hệ thống", iconName: SettingsTab.system.iconName, tab: .system, keywords: []),
@@ -257,8 +250,6 @@ struct SettingsItem: Identifiable {
         SettingsItem(title: "Kích thước icon", iconName: SettingsTab.system.iconName, tab: .system, keywords: []),
         SettingsItem(title: "Dock", iconName: SettingsTab.system.iconName, tab: .system, keywords: []),
         SettingsItem(title: "Hiện icon trên Dock", iconName: SettingsTab.system.iconName, tab: .system, keywords: []),
-        SettingsItem(title: "Cập nhật", iconName: SettingsTab.system.iconName, tab: .system, keywords: []),
-        SettingsItem(title: "Tự động tải và cài đặt", iconName: SettingsTab.system.iconName, tab: .system, keywords: []),
         SettingsItem(title: "Kiểm tra ngay", iconName: SettingsTab.system.iconName, tab: .system, keywords: []),
         SettingsItem(title: "Tiện ích", iconName: SettingsTab.system.iconName, tab: .system, keywords: []),
         SettingsItem(title: "Dữ liệu & sao lưu", iconName: SettingsTab.system.iconName, tab: .system, keywords: []),

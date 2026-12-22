@@ -36,33 +36,18 @@ for workflow in files(under: root.appendingPathComponent(".github/workflows"), e
     }
 }
 
-// Sparkle lockfile must be checked in and exact.
+// Offline build: no Swift package dependencies (Sparkle removed) and no
+// collected-data declarations (Klipy GIF/Sticker integration removed).
 let resolvedURL = root.appendingPathComponent("Apps/macOS/PHTV.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved")
-do {
-    let data = try Data(contentsOf: resolvedURL)
-    let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-    let pins = object?["pins"] as? [[String: Any]] ?? []
-    guard let sparkle = pins.first(where: { $0["identity"] as? String == "sparkle" }),
-          let state = sparkle["state"] as? [String: Any],
-          state["version"] as? String == "2.8.1",
-          let revision = state["revision"] as? String,
-          revision.range(of: #"^[0-9a-f]{40}$"#, options: .regularExpression) != nil else {
-        throw PolicyFailure(description: "Sparkle is not pinned to 2.8.1 with a full revision")
-    }
-} catch { fail("Package.resolved: \(error)") }
-
-// Privacy declarations for the online Picker boundary.
+if fileManager.fileExists(atPath: resolvedURL.path) { fail("Offline build must not resolve Swift packages") }
+if contents(root.appendingPathComponent("Apps/macOS/PHTV.xcodeproj/project.pbxproj")).contains("XCRemoteSwiftPackageReference \"") {
+    fail("Offline build must not reference remote Swift packages")
+}
 do {
     let data = try Data(contentsOf: root.appendingPathComponent("Apps/macOS/PHTV/PrivacyInfo.xcprivacy"))
     let plist = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
     let entries = plist?["NSPrivacyCollectedDataTypes"] as? [[String: Any]] ?? []
-    let declared = Set(entries.compactMap { $0["NSPrivacyCollectedDataType"] as? String })
-    let expected: Set<String> = [
-        "NSPrivacyCollectedDataTypeUserID", "NSPrivacyCollectedDataTypeSearchHistory",
-        "NSPrivacyCollectedDataTypeProductInteraction", "NSPrivacyCollectedDataTypeAdvertisingData",
-        "NSPrivacyCollectedDataTypeCoarseLocation",
-    ]
-    if !expected.isSubset(of: declared) { fail("PrivacyInfo.xcprivacy is missing Picker data declarations") }
+    if !entries.isEmpty { fail("PrivacyInfo.xcprivacy declares collected data, but the offline build collects none") }
 } catch { fail("PrivacyInfo.xcprivacy: \(error)") }
 
 let swiftFiles = files(under: root.appendingPathComponent("Apps/macOS/PHTV"), extension: "swift")
@@ -79,17 +64,11 @@ for line in allSwift.components(separatedBy: .newlines) where line.contains("PHT
     }
 }
 
-let sensitivePickerFiles = [
-    "Apps/macOS/PHTV/Data/KlipyAPIClient.swift", "Apps/macOS/PHTV/Services/MediaStorageHelper.swift",
-    "Apps/macOS/PHTV/UI/Picker/ContentViews/GIFOnlyView.swift",
-    "Apps/macOS/PHTV/UI/Picker/ContentViews/StickerOnlyView.swift",
-    "Apps/macOS/PHTV/UI/Picker/ContentViews/UnifiedContentView.swift",
-]
-for relativePath in sensitivePickerFiles {
-    let logged = contents(root.appendingPathComponent(relativePath)).components(separatedBy: .newlines)
-        .filter { $0.contains("NSLog") || $0.contains("PHTVLogger") }.joined(separator: "\n")
-    for value in ["fullURL", ".slug", ".lastPathComponent", ".absoluteString", "ad.targetURL"] where logged.contains(value) {
-        fail("\(relativePath) logs sensitive value \(value)")
+// Offline build: the app must not contain networking code.
+for file in swiftFiles {
+    let text = contents(file)
+    for api in ["URLSession", "URLRequest", "import Network", "import WebKit", "import Sparkle", "NWConnection"] where text.contains(api) {
+        fail("\(file.lastPathComponent) uses networking API \(api)")
     }
 }
 

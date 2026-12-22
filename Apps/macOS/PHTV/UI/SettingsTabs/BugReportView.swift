@@ -67,7 +67,6 @@ private enum BugArea: String, CaseIterable, Identifiable {
 
 struct BugReportView: View {
     @Environment(AppState.self) private var appState
-    @Environment(\.openURL) private var openURL
     private var bindable: Bindable<AppState> { Bindable(appState) }
 
     @State private var bugTitle: String = ""
@@ -344,28 +343,12 @@ struct BugReportView: View {
             VStack(spacing: 10) {
                 HStack(spacing: 10) {
                     Button {
-                        Task { await openGitHubIssueAsync() }
-                    } label: {
-                        actionLabel(L("Mở GitHub"), systemImage: "link")
-                    }
-                    .adaptiveProminentButtonStyle()
-                    .tint(.accentColor)
-                    .disabled(isSending)
-
-                    Button {
                         Task { await copyBugReportToClipboardAsync() }
                     } label: {
                         actionLabel(L("Sao chép"), systemImage: "doc.on.doc")
                     }
-                    .adaptiveBorderedButtonStyle()
-                    .disabled(isSending)
-
-                    Button {
-                        Task { await sendEmailReportAsync() }
-                    } label: {
-                        actionLabel("Email", systemImage: "envelope")
-                    }
-                    .adaptiveBorderedButtonStyle()
+                    .adaptiveProminentButtonStyle()
+                    .tint(.accentColor)
                     .disabled(isSending)
                 }
                 .controlSize(.regular)
@@ -856,199 +839,6 @@ struct BugReportView: View {
         showCopiedAlert = true
     }
 
-    private func openGitHubIssueAsync() async {
-        guard !isSending else { return }
-        isSending = true
-
-        async let crashLogs = BugReportCrashLogCollector.recentCrashLogsInBackground(
-            includeCrashLogs: appState.includeCrashLogs,
-            detail: .compact
-        )
-
-        // Lấy log quan trọng
-        let importantLogs: String
-        if appState.includeLogs {
-            importantLogs = await BugReportLogCollector.fetchImportantLogsInBackground()
-        } else {
-            importantLogs = ""
-        }
-
-        // Tạo body cho GitHub URL
-        let body = generateCompactReport(withLogs: importantLogs, crashLogs: await crashLogs)
-
-        var components = URLComponents(string: "https://github.com/phamhungtien/PHTV/issues/new")
-        components?.queryItems = [
-            URLQueryItem(name: "title", value: bugTitle),
-            URLQueryItem(name: "body", value: body)
-        ]
-        if let url = components?.url {
-            openExternalURL(url)
-        }
-
-        isSending = false
-    }
-
-    /// Tạo báo lỗi ngắn gọn để gửi trực tiếp qua URL (không cần paste)
-    private func generateCompactReport(withLogs logs: String = "", crashLogs: String = "") -> String {
-        var report = ""
-
-        // Mô tả
-        if !bugDescription.isEmpty {
-            report += "## 📝 Mô tả\n\(bugDescription)\n\n"
-        }
-
-        if !affectedApp.isEmpty {
-            report += "- **Ứng dụng/trang web:** \(affectedApp)\n\n"
-        }
-
-        if !reproductionSteps.isEmpty {
-            report += "## 🔁 Các bước tái hiện\n\(reproductionSteps)\n\n"
-        }
-
-        if !actualResult.isEmpty || !expectedResult.isEmpty {
-            report += "## 🎯 Kết quả\n"
-            report += "- **Thực tế:** \(actualResult.isEmpty ? "(Chưa nhập)" : actualResult)\n"
-            report += "- **Mong đợi:** \(expectedResult.isEmpty ? "(Chưa nhập)" : expectedResult)\n\n"
-        }
-
-        report += "## 🧭 Phân loại\n"
-        report += "- **Mức độ:** \(bugSeverity.badge) \(bugSeverity.displayName)\n"
-        report += "- **Khu vực:** \(bugArea.displayName)\n"
-        if !contactEmail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            report += "- **Liên hệ:** \(contactEmail)\n"
-        }
-        report += "\n"
-
-        // Thông tin hệ thống (rút gọn nhưng đầy đủ)
-        if appState.includeSystemInfo {
-            let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
-            let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
-            let macOS = ProcessInfo.processInfo.operatingSystemVersionString
-            let chip = getChipInfo()
-            let activeBundleId = appState.typingRuntimeHealth.activeBundleId ?? "Unknown"
-
-            report += "## 💻 Hệ thống\n"
-            report += "- **PHTV:** \(version) (\(build))\n"
-            report += "- **Runtime Session:** \(PHTVLogger.shared.currentSessionID())\n"
-            report += "- **Runtime Phase:** \(appState.typingRuntimeHealth.phase.rawValue)\n"
-            report += "- **App Profile:** \(appState.typingRuntimeHealth.activeAppProfile.displayName)\n"
-            report += "- **Active Bundle ID:** \(activeBundleId)\n"
-            report += "- **macOS:** \(macOS)\n"
-            report += "- **Chip:** \(chip)\n"
-            report += "- **Chế độ:** \(appState.isEnabled ? "🇻🇳 Tiếng Việt" : "🇬🇧 English")\n"
-            report += "- **Kiểu gõ:** \(appState.inputMethod.rawValue)\n"
-            report += "- **Bảng mã:** \(appState.codeTable.rawValue)\n"
-            report += "- **Secure Input:** \(PHTVSecureInputMonitor.shared.reportDescription())\n"
-            report += "- **Typing:** \(PHTVTypingContextDiagnostics.shared.lastSummary ?? "-")\n"
-            report += "- **Event Tap Recovery:** \(PHTVEventTapService.diagnosticSnapshot().reportDescription)\n"
-            report += "- **Slow keystrokes:** \(PHTVCallbackLatencyMonitor.snapshot().reportDescription)\n"
-
-            // Thêm thông tin permission nếu không có quyền (quan trọng để debug)
-            if !appState.hasAccessibilityPermission {
-                report += "- ⚠️ **\(PHTVAccessibilityPermissionNaming.displayName):** ❌ Denied\n"
-            }
-
-            // When and to whom Secure Input changed: tells a stuck holder from a password field.
-            let secureInputHistory = PHTVSecureInputMonitor.shared.historyLines(limit: 6)
-            if !secureInputHistory.isEmpty {
-                report += "\n**🔒 Secure Input gần đây:**\n```\n"
-                report += secureInputHistory.joined(separator: "\n")
-                report += "\n```\n"
-            }
-
-            report += "\n"
-
-            // Thêm các settings bất thường (khác default)
-            var unusualSettings: [String] = []
-            if !appState.useModernOrthography { unusualSettings.append("Old orthography") }
-            if appState.quickTelex { unusualSettings.append("Quick Telex") }
-            if appState.sendKeyStepByStep { unusualSettings.append("Send key step-by-step") }
-            if !appState.excludedApps.isEmpty {
-                unusualSettings.append("\(appState.excludedApps.count) English app rules")
-            }
-
-            if !unusualSettings.isEmpty {
-                report += "**⚙️ Settings:** " + unusualSettings.joined(separator: ", ") + "\n\n"
-            }
-        }
-
-        // Log lỗi và cảnh báo quan trọng (rút gọn cho URL)
-        if appState.includeLogs && !logs.isEmpty {
-            report += "## ⚠️ Lỗi và cảnh báo gần đây\n```\n\(logs)\n```\n\n"
-        }
-
-        // Thêm crash logs nếu có (rút gọn cho URL)
-        if !crashLogs.isEmpty {
-            report += "## 💥 Crash Logs\n```\n\(crashLogs)\n```\n"
-        }
-
-        return report
-    }
-
-    private func sendEmailReportAsync() async {
-        guard !isSending else { return }
-        isSending = true
-        defer { isSending = false }
-
-        async let crashLogs = BugReportCrashLogCollector.recentCrashLogsInBackground(
-            includeCrashLogs: appState.includeCrashLogs,
-            detail: .full
-        )
-
-        let fullLogs: String
-        if appState.includeLogs {
-            fullLogs = await BugReportLogCollector.fetchLogsInBackground(maxEntries: 120)
-        } else {
-            fullLogs = ""
-        }
-
-        let fullReport = generateBugReportWithLogs(fullLogs, crashLogs: await crashLogs)
-
-        do {
-            let attachmentURL = try writeEmailAttachment(fullReport)
-            guard let emailService = NSSharingService(named: .composeEmail) else {
-                throw CocoaError(.serviceApplicationNotFound)
-            }
-
-            emailService.recipients = ["contact@phamhungtien.com"]
-            emailService.subject = "Báo lỗi PHTV: \(bugTitle.isEmpty ? "Không có tiêu đề" : bugTitle)"
-            let body = """
-            Chào bạn,
-
-            Báo cáo chi tiết và các log đã chọn được đính kèm trong file \(attachmentURL.lastPathComponent).
-
-            Mô tả ngắn:
-            \(bugDescription.isEmpty ? "(Chưa nhập)" : bugDescription)
-            """
-            emailService.perform(withItems: [body, attachmentURL])
-        } catch {
-            // Preserve the report even when no compatible mail client exists.
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(fullReport, forType: .string)
-            saveErrorMessage = L("Không thể mở trình soạn email có file đính kèm: \(error.localizedDescription). Báo cáo đầy đủ đã được sao chép vào clipboard.")
-            showSaveErrorAlert = true
-        }
-    }
-
-    private func writeEmailAttachment(_ report: String) throws -> URL {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyyMMdd-HHmmss"
-
-        let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("PHTV-BugReports", isDirectory: true)
-        try FileManager.default.createDirectory(
-            at: directory,
-            withIntermediateDirectories: true
-        )
-
-        let url = directory.appendingPathComponent(
-            "phtv-bug-report-\(formatter.string(from: Date())).md"
-        )
-        try report.write(to: url, atomically: true, encoding: .utf8)
-        return url
-    }
-
     private func saveReportToFileAsync() async {
         guard !isSending else { return }
         isSending = true
@@ -1070,11 +860,6 @@ struct BugReportView: View {
         showingSaveReportSheet = true
 
         isSending = false
-    }
-
-    @MainActor
-    private func openExternalURL(_ url: URL) {
-        openURL(url)
     }
 
     @MainActor

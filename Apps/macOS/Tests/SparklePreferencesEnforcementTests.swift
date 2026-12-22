@@ -48,8 +48,9 @@ final class SparklePreferencesEnforcementTests: XCTestCase {
         XCTAssertNil(defaults.persistentDomain(forName: suiteName)?[UserDefaultsKey.autoInstallUpdates])
 
         XCTAssertFalse(defaults.enforceStableUpdateChannel())
-        XCTAssertTrue(defaults.bool(forKey: UserDefaultsKey.automaticUpdateChecks, default: true))
-        XCTAssertTrue(defaults.bool(forKey: UserDefaultsKey.autoInstallUpdates, default: true))
+        // Offline build: registered defaults turn update checks and installs off.
+        XCTAssertFalse(defaults.bool(forKey: UserDefaultsKey.automaticUpdateChecks, default: true))
+        XCTAssertFalse(defaults.bool(forKey: UserDefaultsKey.autoInstallUpdates, default: true))
         XCTAssertNil(defaults.persistentDomain(forName: suiteName)?[UserDefaultsKey.automaticUpdateChecks])
         XCTAssertNil(defaults.persistentDomain(forName: suiteName)?[UserDefaultsKey.autoInstallUpdates])
         XCTAssertFalse(defaults.requiresStableUpdateChannelEnforcement())

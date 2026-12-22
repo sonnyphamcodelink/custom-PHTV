@@ -196,7 +196,7 @@ final class SystemState {
             }
         }
     }
-    var autoInstallUpdates: Bool = true {
+    var autoInstallUpdates: Bool = false {
         didSet {
             handleObservedChange(oldValue: oldValue, newValue: autoInstallUpdates) {
                 SettingsObserver.shared.suspendNotifications()
@@ -590,32 +590,6 @@ final class SystemState {
                     axTrusted ? "YES" : "NO",
                     self.isTypingPermissionReady ? "YES" : "NO"
                 )
-            },
-            makeNotificationTask(name: NotificationName.checkForUpdatesResponse) { [weak self] notification in
-                guard let self,
-                      let response = notification.object as? [String: Any] else { return }
-
-                let updateAvailable = (response["updateAvailable"] as? Bool) ?? false
-                let message = response["message"] as? String ?? ""
-                let latestVersion = response["latestVersion"] as? String ?? ""
-
-                guard updateAvailable, !message.isEmpty, !latestVersion.isEmpty else { return }
-                self.updateAvailableMessage = message
-                self.latestVersion = latestVersion
-                self.showUpdateBanner = true
-            },
-            makeNotificationTask(name: NotificationName.sparkleShowUpdateBanner) { [weak self] notification in
-                guard let self,
-                      let info = notification.object as? [String: String] else { return }
-
-                let updateInfo = UpdateBannerInfo(
-                    version: info["version"] ?? "",
-                    releaseNotes: info["releaseNotes"] ?? "",
-                    downloadURL: info["downloadURL"] ?? ""
-                )
-                self.customUpdateBannerInfo = updateInfo
-                self.showCustomUpdateBanner = true
-                NSLog("[SystemState] Showing update banner for version %@", updateInfo.version)
             },
             makeNotificationTask(name: NotificationName.runOnStartupChanged) { [weak self] notification in
                 guard let self,

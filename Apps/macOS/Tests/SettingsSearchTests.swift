@@ -11,11 +11,10 @@ final class SettingsSearchTests: XCTestCase {
     func testWordsCanMatchAcrossTitleAndSynonyms() {
         XCTAssertTrue(SettingsItem.search("  clipboard   nhay cam  ").contains { $0.title == "Bỏ qua nội dung nhạy cảm" })
         XCTAssertTrue(SettingsItem.search("khoi phuc esc").contains { $0.tab == .hotkeys })
-        XCTAssertTrue(SettingsItem.search("GIF rieng tu").contains { $0.tab == .phtvPicker })
     }
 
     func testPreviouslyMissingFeaturesAreDiscoverable() {
-        for (query, tab) in [("2 lan phim cach", SettingsTab.typing), ("text replacements", .macro), ("tu dong tai va cai dat", .system), ("dong cai dat", .system), ("xoa muc cu", .clipboardHistory), ("lau ban phim", .keyboardCleaning)] {
+        for (query, tab) in [("2 lan phim cach", SettingsTab.typing), ("text replacements", .macro), ("xoa muc cu", .clipboardHistory), ("lau ban phim", .keyboardCleaning)] {
             XCTAssertTrue(SettingsItem.search(query).contains { $0.tab == tab }, query)
         }
     }
